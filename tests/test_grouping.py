@@ -120,6 +120,28 @@ def test_group_identifier_list(s):
     assert isinstance(parsed.tokens[0], sql.IdentifierList)
 
 
+def test_placeholder_qualified_identifier_list():
+    # issue696
+    s = 'SELECT $FOO.BAR, foo.bar, $value'
+    stmt = sqlparse.parse(s)[0]
+    assert str(stmt) == s
+    assert isinstance(stmt[2], sql.IdentifierList)
+    qualified, plain, value = stmt[2].get_identifiers()
+    assert isinstance(qualified, sql.Identifier)
+    assert qualified.get_parent_name() == '$FOO'
+    assert qualified.get_real_name() == 'BAR'
+    assert qualified[0].ttype == T.Name.Placeholder
+    assert str(plain) == 'foo.bar'
+    assert value.ttype == T.Name.Placeholder
+
+
+def test_placeholder_qualified_wildcard():
+    identifier = sqlparse.parse('$foo.*')[0][0]
+    assert isinstance(identifier, sql.Identifier)
+    assert identifier.get_parent_name() == '$foo'
+    assert identifier.is_wildcard()
+
+
 def test_grouping_identifier_wildcard():
     p = sqlparse.parse('a.*, b.id')[0]
     assert isinstance(p.tokens[0], sql.IdentifierList)

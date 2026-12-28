@@ -176,7 +176,7 @@ def group_period(tlist):
 
     def valid_prev(token):
         sqlcls = sql.SquareBrackets, sql.Identifier
-        ttypes = T.Name, T.String.Symbol
+        ttypes = T_NAME + (T.String.Symbol,)
         return imt(token, i=sqlcls, t=ttypes)
 
     def valid_next(token):
