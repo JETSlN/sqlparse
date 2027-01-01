@@ -71,8 +71,20 @@ The :meth:`~sqlparse.format` function accepts the following keyword arguments.
   implied by ``reindent`` and ``reindent_aligned``.
 
 ``wrap_after``
-  The column limit (in characters) for wrapping comma-separated lists. If unspecified, it
-  puts every item in the list on its own line.
+  With ``reindent=True``, sets the target line width in characters for
+  comma-separated lists. By default, each column in a SELECT list starts
+  on its own line. Set ``wrap_after`` to keep short lists together::
+
+    >>> import sqlparse
+    >>> query = 'select a, b, c from t'
+    >>> print(sqlparse.format(query, reindent=True))
+    select a,
+           b,
+           c
+    from t
+    >>> print(sqlparse.format(query, reindent=True, wrap_after=40))
+    select a, b, c
+    from t
 
 ``compact``
   If ``True`` the formatter tries to produce more compact output.
@@ -82,7 +94,8 @@ The :meth:`~sqlparse.format` function accepts the following keyword arguments.
   in a programming language. Allowed values are "python" and "php".
 
 ``comma_first``
-  If ``True`` comma-first notation for column names is used.
+  With ``reindent=True``, set this to ``True`` to put commas at the
+  start of continuation lines instead of at the end of the previous line.
 
 
 Security and Performance Considerations
